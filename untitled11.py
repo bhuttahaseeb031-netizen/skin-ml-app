@@ -12,17 +12,38 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# 2. Stylish Dark Mode CSS
+# 2. Stylish Dark Mode CSS (Sidebar text 100% clear & visible)
 st.markdown("""
 <style>
     .stApp {
         background-color: #0b1120;
         color: #f1f5f9;
     }
+
+    /* Sidebar Background & Clear Text */
     section[data-testid="stSidebar"] {
         background-color: #0f172a;
         border-right: 1px solid #1e293b;
     }
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] h4,
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] li,
+    section[data-testid="stSidebar"] .stCaption {
+        color: #f8fafc !important;
+    }
+    section[data-testid="stSidebar"] input,
+    section[data-testid="stSidebar"] select {
+        color: #0f172a !important;
+        background-color: #f8fafc !important;
+        font-weight: 500;
+    }
+
+    /* Hero Banner */
     .hero-box {
         background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
         padding: 36px 28px;
@@ -43,6 +64,8 @@ st.markdown("""
         color: #e0f2fe;
         margin: 0;
     }
+
+    /* Cards */
     .glass-card {
         background: #1e293b;
         padding: 22px;
@@ -95,6 +118,8 @@ st.markdown("""
         padding: 18px;
         text-align: center;
     }
+
+    /* Buttons */
     .stButton > button {
         width: 100%;
         background: linear-gradient(90deg, #0284c7, #6366f1);
@@ -110,6 +135,8 @@ st.markdown("""
         transform: translateY(-2px);
         box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45);
     }
+
+    /* Footer */
     .footer {
         text-align: center;
         color: #94a3b8;
@@ -143,7 +170,7 @@ MEDICINE_DB = {
     }
 }
 
-# 4. PDF Report Generator Function
+# 4. Fixed PDF Report Generator Function
 def create_pdf_report(patient_name, age, gender, result, confidence, info):
     pdf = FPDF()
     pdf.add_page()
@@ -191,7 +218,11 @@ def create_pdf_report(patient_name, age, gender, result, confidence, info):
         "for a professional medical diagnosis. Please consult a qualified dermatologist before starting any medication."
     )
 
-    return pdf.output(dest='S').encode('latin-1')
+    # Fix for both fpdf (str) and fpdf2 (bytearray)
+    pdf_output = pdf.output(dest='S')
+    if isinstance(pdf_output, str):
+        return pdf_output.encode('latin-1')
+    return bytes(pdf_output)
 
 # 5. Sidebar: Patient Info & Guide
 with st.sidebar:
@@ -238,98 +269,4 @@ with col1:
         st.image(image, caption=f"Patient: {patient_name}", use_container_width=True)
     else:
         st.markdown("""
-        <div class="glass-card" style="text-align: center; color: #94a3b8; padding: 48px 20px;">
-            <h3 style="color: #e2e8f0;">🖼️ No Image Selected</h3>
-            <p>Upar diye gaye box se JPG ya PNG photo upload karein.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-with col2:
-    st.markdown("### 🔍 2. Analysis & Medical Report")
-
-    if uploaded_file is not None:
-        if st.button("🚀 Analyze Image & Generate Report"):
-            with st.spinner("AI model image analyze kar raha hai..."):
-                time.sleep(1.2)
-                predicted_class = "Normal Skin (Sample Result)"
-                confidence = 92.5
-                info = MEDICINE_DB[predicted_class]
-
-                st.session_state["last_result"] = {
-                    "class": predicted_class,
-                    "confidence": confidence,
-                    "info": info
-                }
-
-        if "last_result" in st.session_state:
-            res = st.session_state["last_result"]
-            info = res["info"]
-
-            st.markdown(f"""
-            <div class="result-card">
-                <span class="badge">Analysis Complete</span>
-                <h2 style="margin: 0; color: #f8fafc;">{res['class']}</h2>
-                <p style="color: #cbd5e1; margin-top: 8px;"><strong>Recommendation:</strong> {info['recommendation']}</p>
-            </div>
-            """, unsafe_allow_html=True)
-
-            st.progress(int(res["confidence"]))
-            st.write(f"**Model Confidence:** {res['confidence']:.2f}%")
-
-            meds_html = "".join([f"<li style='margin-bottom:6px;'>{m}</li>" for m in info["medicines"]])
-            st.markdown(f"""
-            <div class="med-card">
-                <h4 style="margin-top:0; color:#93c5fd;">💊 Suggested Medicines & Skincare</h4>
-                <ul style="color:#e2e8f0; padding-left:20px; margin-bottom:10px;">
-                    {meds_html}
-                </ul>
-                <p style="color:#bfdbfe; font-size:0.9rem; margin:0;"><strong>Care Tip:</strong> {info['advice']}</p>
-            </div>
-            """, unsafe_allow_html=True)
-
-            pdf_bytes = create_pdf_report(
-                patient_name=patient_name,
-                age=age,
-                gender=gender,
-                result=res["class"],
-                confidence=res["confidence"],
-                info=info
-            )
-            st.download_button(
-                label="📄 Download PDF Report",
-                data=pdf_bytes,
-                file_name=f"DermaAI_Report_{patient_name.replace(' ', '_')}.pdf",
-                mime="application/pdf",
-                use_container_width=True
-            )
-    else:
-        st.info("Analysis, medicine suggestions aur PDF report dekhne ke liye left side par image upload karein.")
-
-# 8. Full-Width Responsive Feature Cards
-st.markdown("""
-<div class="feature-grid">
-    <div class="feature-item">
-        <h4 style="color:#38bdf8; margin:0 0 6px 0;">⚡ Fast AI Scan</h4>
-        <small style="color:#94a3b8;">Seconds mein instant skin analysis</small>
-    </div>
-    <div class="feature-item">
-        <h4 style="color:#818cf8; margin:0 0 6px 0;">💊 Medicine Guidance</h4>
-        <small style="color:#94a3b8;">Basic skincare & OTC medicine list</small>
-    </div>
-    <div class="feature-item">
-        <h4 style="color:#34d399; margin:0 0 6px 0;">📄 PDF Report Export</h4>
-        <small style="color:#94a3b8;">Patient details ke sath 1-click PDF save</small>
-    </div>
-    <div class="feature-item">
-        <h4 style="color:#f472b6; margin:0 0 6px 0;">🔒 100% Private</h4>
-        <small style="color:#94a3b8;">Aapki images server par save nahi hotin</small>
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
-# 9. Footer
-st.markdown("""
-<div class="footer">
-    © 2026 DermaAI Pro • Built with Streamlit & Machine Learning
-</div>
-""", unsafe_allow_html=True)
+        <div class="glass-card" style="text-align: center; color: #94a3b
