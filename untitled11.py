@@ -6,36 +6,38 @@ from fpdf import FPDF
 
 # 1. Page Configuration
 st.set_page_config(
-    page_title="DermaAI Studio — Clinical Skin Triage",
+    page_title="DermaAI Studio — Next-Gen Skin Triage",
     page_icon="🩺",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# 2. High-Standard Dark Clinical CSS
+# 2. Next-Gen Glassmorphism + Neon Clinical CSS
 st.markdown(
     """
 <style>
-    :root {
-        --bg-primary: #070d19;
-        --bg-secondary: #0f172a;
-        --bg-card: #111c33;
-        --border-subtle: rgba(148, 163, 184, 0.18);
-        --text-main: #f8fafc;
-        --text-muted: #94a3b8;
-        --accent: #38bdf8;
-        --accent-2: #818cf8;
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    html, body, .stApp {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background:
+            radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.18), transparent 36%),
+            radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.16), transparent 38%),
+            radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.14), transparent 45%),
+            #050914;
+        color: #f1f5f9;
     }
 
-    .stApp {
-        background: radial-gradient(circle at top right, #10203d 0%, #070d19 55%);
-        color: var(--text-main);
+    /* Hide Streamlit top chrome tint while keeping controls usable */
+    header[data-testid="stHeader"] {
+        background: rgba(5, 9, 20, 0.65);
+        backdrop-filter: blur(12px);
     }
 
-    /* Sidebar Styling & High Contrast */
+    /* Sidebar Glass Panel */
     section[data-testid="stSidebar"] {
-        background-color: #0b1324;
-        border-right: 1px solid var(--border-subtle);
+        background: linear-gradient(180deg, #091124 0%, #060b18 100%);
+        border-right: 1px solid rgba(56, 189, 248, 0.22);
     }
     section[data-testid="stSidebar"] h1,
     section[data-testid="stSidebar"] h2,
@@ -46,131 +48,190 @@ st.markdown(
     section[data-testid="stSidebar"] label,
     section[data-testid="stSidebar"] li,
     section[data-testid="stSidebar"] .stCaption {
-        color: #f1f5f9 !important;
+        color: #f8fafc !important;
     }
     section[data-testid="stSidebar"] input,
     section[data-testid="stSidebar"] select {
         background-color: #f8fafc !important;
-        color: #0f172a !important;
+        color: #091124 !important;
         font-weight: 600 !important;
-        border-radius: 8px !important;
+        border-radius: 10px !important;
+        border: 1px solid rgba(56, 189, 248, 0.45) !important;
     }
 
     /* Hero Banner */
-    .hero-panel {
-        background: linear-gradient(125deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.22));
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        border-radius: 20px;
-        padding: 32px 28px;
-        margin-bottom: 24px;
-        box-shadow: 0 20px 45px rgba(2, 6, 23, 0.55);
+    .hero-saas {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, rgba(6, 182, 212, 0.22) 0%, rgba(16, 185, 129, 0.16) 50%, rgba(99, 102, 241, 0.22) 100%);
+        border: 1px solid rgba(103, 232, 249, 0.35);
+        border-radius: 24px;
+        padding: 34px 32px;
+        margin-bottom: 20px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
-    .hero-kicker {
-        display: inline-block;
-        padding: 4px 12px;
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 14px;
         border-radius: 999px;
-        font-size: 0.78rem;
+        font-size: 0.75rem;
         font-weight: 700;
-        letter-spacing: 0.04em;
-        color: #7dd3fc;
-        background: rgba(14, 165, 233, 0.16);
-        border: 1px solid rgba(125, 211, 252, 0.35);
-        margin-bottom: 10px;
+        letter-spacing: 0.08em;
+        color: #67e8f9;
+        background: rgba(8, 145, 178, 0.22);
+        border: 1px solid rgba(103, 232, 249, 0.4);
+        margin-bottom: 12px;
     }
-    .hero-title {
-        font-size: 2.2rem;
+    .hero-saas h1 {
+        font-size: 2.45rem;
         font-weight: 800;
+        letter-spacing: -0.03em;
         margin: 0 0 8px 0;
-        color: #ffffff;
+        background: linear-gradient(90deg, #ffffff 0%, #a5f3fc 55%, #6ee7b7 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
     }
-    .hero-sub {
-        font-size: 1.02rem;
+    .hero-saas p {
+        font-size: 1.04rem;
         color: #cbd5e1;
         margin: 0;
+        max-width: 720px;
     }
 
-    /* KPI Strip */
-    .kpi-grid {
+    /* Metric Strip */
+    .metric-row {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
         gap: 14px;
-        margin-bottom: 24px;
+        margin-bottom: 22px;
     }
-    .kpi-card {
-        background: var(--bg-card);
-        border: 1px solid var(--border-subtle);
-        border-radius: 14px;
+    .metric-tile {
+        background: rgba(15, 23, 42, 0.78);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 18px;
         padding: 16px 18px;
+        transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .kpi-label {
-        font-size: 0.78rem;
-        color: var(--text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+    .metric-tile:hover {
+        transform: translateY(-2px);
+        border-color: rgba(56, 189, 248, 0.45);
     }
-    .kpi-value {
-        font-size: 1.35rem;
+    .metric-k {
+        font-size: 0.72rem;
         font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #94a3b8;
+    }
+    .metric-v {
+        font-size: 1.35rem;
+        font-weight: 800;
         color: #f8fafc;
         margin-top: 4px;
     }
 
-    /* Surface Cards */
-    .surface-card {
-        background: var(--bg-card);
-        border: 1px solid var(--border-subtle);
-        border-radius: 16px;
-        padding: 22px;
-        margin-bottom: 18px;
-    }
-    .diagnosis-card {
-        background: linear-gradient(160deg, #13223f 0%, #0d1629 100%);
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        border-left: 6px solid #38bdf8;
-        border-radius: 16px;
+    /* Glass Cards */
+    .glass-panel {
+        background: rgba(15, 23, 42, 0.76);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 20px;
         padding: 22px;
         margin-bottom: 16px;
     }
-    .rx-card {
-        background: rgba(30, 58, 138, 0.32);
-        border: 1px solid rgba(96, 165, 250, 0.4);
-        border-radius: 16px;
-        padding: 20px;
-        margin: 16px 0;
+    .diagnosis-banner {
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(16, 185, 129, 0.12));
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        border-left: 6px solid #34d399;
+        border-radius: 20px;
+        padding: 22px 24px;
+        margin-bottom: 16px;
     }
-    .status-pill {
+    .risk-tag {
         display: inline-block;
         padding: 4px 12px;
         border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 700;
-        background: rgba(34, 197, 94, 0.16);
-        color: #86efac;
-        border: 1px solid rgba(74, 222, 128, 0.35);
+        font-size: 0.74rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        background: rgba(52, 211, 153, 0.18);
+        color: #6ee7b7;
+        border: 1px solid rgba(52, 211, 153, 0.45);
         margin-bottom: 10px;
     }
+    .med-item {
+        background: rgba(30, 41, 59, 0.72);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 14px;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+        color: #f8fafc;
+        font-weight: 500;
+    }
 
-    /* Primary Action Button */
+    /* Tabs Polish */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 8px;
+        background: rgba(15, 23, 42, 0.7);
+        padding: 6px;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .stTabs [data-baseweb="tab"] {
+        border-radius: 10px;
+        padding: 8px 16px;
+        color: #cbd5e1;
+        font-weight: 600;
+    }
+    .stTabs [aria-selected="true"] {
+        background: linear-gradient(90deg, #06b6d4, #10b981) !important;
+        color: #050914 !important;
+        font-weight: 800 !important;
+    }
+
+    /* Primary Button */
     .stButton > button {
         width: 100%;
-        background: linear-gradient(90deg, #0284c7 0%, #4f46e5 100%);
-        color: #ffffff;
-        font-weight: 700;
+        background: linear-gradient(90deg, #06b6d4 0%, #10b981 100%);
+        color: #050914;
+        font-weight: 800;
+        font-size: 1rem;
         border: none;
-        border-radius: 12px;
-        padding: 0.78rem 1.2rem;
+        border-radius: 14px;
+        padding: 0.85rem 1.3rem;
+        box-shadow: 0 10px 26px rgba(6, 182, 212, 0.28);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
     .stButton > button:hover {
-        filter: brightness(1.08);
+        transform: translateY(-2px);
+        box-shadow: 0 14px 32px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Download Button */
+    .stDownloadButton > button {
+        width: 100%;
+        background: rgba(15, 23, 42, 0.9);
+        color: #67e8f9;
+        font-weight: 700;
+        border: 1px solid rgba(103, 232, 249, 0.5);
+        border-radius: 14px;
+        padding: 0.8rem 1.2rem;
+    }
+    .stDownloadButton > button:hover {
+        background: rgba(6, 182, 212, 0.16);
+        color: #ffffff;
     }
 
     /* Footer */
-    .app-footer {
-        margin-top: 40px;
+    .saas-footer {
+        margin-top: 42px;
         padding-top: 18px;
-        border-top: 1px solid var(--border-subtle);
+        border-top: 1px solid rgba(148, 163, 184, 0.16);
         text-align: center;
-        color: var(--text-muted);
+        color: #94a3b8;
         font-size: 0.85rem;
     }
 </style>
@@ -178,24 +239,26 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 3. Knowledge Base (Replace / expand with your trained model classes)
+# 3. Clinical Knowledge Base (Replace with your trained model classes)
 CLINICAL_KB = {
     "Normal Skin (Sample Result)": {
-        "risk": "Low",
-        "summary": "No acute lesion pattern detected. Skin barrier appears balanced.",
+        "risk": "LOW",
+        "summary": "No acute lesion pattern detected. Skin barrier appears balanced and hydrated.",
+        "scores": {"Normal Skin": 92.5, "Eczema": 4.8, "Contact Dermatitis": 2.7},
         "medicines": [
             "Gentle pH-balanced cleanser (twice daily)",
-            "Ceramide & glycerin moisturizer",
+            "Ceramide & glycerin barrier moisturizer",
             "Broad-spectrum sunscreen SPF 50+ (morning)",
         ],
         "advice": "Avoid harsh scrubs, stay hydrated, and reapply sunscreen outdoors.",
     },
     "Eczema / Dermatitis": {
-        "risk": "Moderate",
+        "risk": "MODERATE",
         "summary": "Features consistent with dryness, inflammation, or barrier irritation.",
+        "scores": {"Eczema": 86.4, "Contact Dermatitis": 9.1, "Normal Skin": 4.5},
         "medicines": [
             "Hydrocortisone 1% topical cream (short-term relief if advised)",
-            "Fragrance-free ointment/barrier cream",
+            "Fragrance-free ointment / barrier cream",
             "Oral antihistamine only if directed by a physician",
         ],
         "advice": "Use lukewarm water, pat dry gently, and avoid perfumed soaps.",
@@ -207,225 +270,8 @@ def _latin1_safe(text: str) -> str:
     return str(text).encode("latin-1", errors="replace").decode("latin-1")
 
 
-# 4. PDF Generator (compatible with both fpdf and fpdf2)
+# 4. PDF Report Generator (fpdf & fpdf2 compatible)
 def create_pdf_report(
     patient_name: str,
     age: int,
     gender: str,
-    condition: str,
-    confidence: float,
-    details: dict,
-) -> bytes:
-    pdf = FPDF()
-    pdf.add_page()
-
-    pdf.set_fill_color(11, 19, 36)
-    pdf.rect(0, 0, 210, 34, "F")
-    pdf.set_text_color(255, 255, 255)
-    pdf.set_font("Arial", "B", 18)
-    pdf.cell(0, 12, "DermaAI Studio - Clinical Triage Report", ln=True, align="C")
-    pdf.set_font("Arial", "", 10)
-    pdf.cell(
-        0,
-        8,
-        f"Generated: {datetime.now().strftime('%d %b %Y, %I:%M %p')}",
-        ln=True,
-        align="C",
-    )
-
-    pdf.ln(16)
-    pdf.set_text_color(15, 23, 42)
-
-    pdf.set_font("Arial", "B", 12)
-    pdf.cell(0, 8, "Patient Details", ln=True)
-    pdf.set_font("Arial", "", 11)
-    pdf.cell(0, 7, f"Name: {_latin1_safe(patient_name)}", ln=True)
-    pdf.cell(0, 7, f"Age: {age}  |  Gender: {_latin1_safe(gender)}", ln=True)
-    pdf.ln(5)
-
-    pdf.set_font("Arial", "B", 12)
-    pdf.cell(0, 8, "AI Screening Summary", ln=True)
-    pdf.set_font("Arial", "", 11)
-    pdf.cell(0, 7, f"Predicted Condition: {_latin1_safe(condition)}", ln=True)
-    pdf.cell(0, 7, f"Risk Level: {_latin1_safe(details['risk'])}", ln=True)
-    pdf.cell(0, 7, f"Confidence: {confidence:.2f}%", ln=True)
-    pdf.multi_cell(0, 7, f"Summary: {_latin1_safe(details['summary'])}")
-    pdf.ln(5)
-
-    pdf.set_font("Arial", "B", 12)
-    pdf.cell(0, 8, "Suggested Medicines & Skincare", ln=True)
-    pdf.set_font("Arial", "", 11)
-    for item in details["medicines"]:
-        pdf.cell(0, 7, f"- {_latin1_safe(item)}", ln=True)
-    pdf.multi_cell(0, 7, f"Care Advice: {_latin1_safe(details['advice'])}")
-
-    pdf.ln(10)
-    pdf.set_font("Arial", "I", 9)
-    pdf.set_text_color(100, 116, 139)
-    pdf.multi_cell(
-        0,
-        5,
-        "Disclaimer: Educational screening output only. Not a medical diagnosis. "
-        "Consult a licensed dermatologist before using any medication.",
-    )
-
-    raw = pdf.output(dest="S")
-    if isinstance(raw, (bytes, bytearray)):
-        return bytes(raw)
-    return raw.encode("latin-1", errors="replace")
-
-
-# 5. Sidebar — Patient Details & Workflow
-with st.sidebar:
-    st.markdown("## 🩺 DermaAI Studio")
-    st.caption("AI Skin Triage & Reporting")
-    st.divider()
-
-    st.markdown("### Patient Details")
-    patient_name = st.text_input("Patient Name", value="Guest Patient")
-    age = st.number_input("Age", min_value=1, max_value=120, value=22)
-    gender = st.selectbox("Gender", ["Male", "Female", "Other"])
-
-    st.divider()
-    st.markdown("### Workflow")
-    st.markdown(
-        "1. Patient details enter karein.\n"
-        "2. Clear skin photo upload karein.\n"
-        "3. Run analysis aur PDF report save karein."
-    )
-    st.divider()
-    st.caption("Educational prototype — dermatologist consultation required.")
-
-# 6. Hero & KPI Strip
-st.markdown(
-    """
-<div class="hero-panel">
-    <span class="hero-kicker">DERMATOLOGY AI WORKSPACE</span>
-    <h1 class="hero-title">DermaAI Studio</h1>
-    <p class="hero-sub">Instant skin lesion screening, structured medication notes, and downloadable PDF clinical summary.</p>
-</div>
-<div class="kpi-grid">
-    <div class="kpi-card">
-        <div class="kpi-label">Turnaround</div>
-        <div class="kpi-value">&lt; 2 sec</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-label">Privacy Mode</div>
-        <div class="kpi-value">Session Only</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-label">Export Format</div>
-        <div class="kpi-value">PDF Report</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-label">Triage Scope</div>
-        <div class="kpi-value">Advisory</div>
-    </div>
-</div>
-""",
-    unsafe_allow_html=True,
-)
-
-# 7. Main Workspace
-left_col, right_col = st.columns([1, 1.05], gap="large")
-
-with left_col:
-    st.markdown("### 1. Image Capture / Upload")
-    uploaded_file = st.file_uploader(
-        "Upload JPG, JPEG, or PNG",
-        type=["jpg", "jpeg", "png"],
-        label_visibility="collapsed",
-    )
-
-    if uploaded_file is not None:
-        img = Image.open(uploaded_file)
-        st.image(img, caption=f"{patient_name} ({age}y, {gender})", use_container_width=True)
-    else:
-        st.markdown(
-            """
-        <div class="surface-card" style="text-align:center; padding: 44px 20px;">
-            <div style="font-size:1.1rem; font-weight:700; color:#f8fafc;">Awaiting Skin Image</div>
-            <div style="color:#94a3b8; margin-top:6px;">Use well-lit, focused photography for best results.</div>
-        </div>
-        """,
-            unsafe_allow_html=True,
-        )
-
-with right_col:
-    st.markdown("### 2. Diagnostic Output & Export")
-
-    if uploaded_file is not None:
-        if st.button("Run AI Screening"):
-            with st.spinner("Analyzing skin features..."):
-                time.sleep(0.8)
-                # Replace this block with your loaded ML/DL model inference
-                condition = "Normal Skin (Sample Result)"
-                confidence = 92.5
-                details = CLINICAL_KB[condition]
-                st.session_state["screening"] = {
-                    "condition": condition,
-                    "confidence": confidence,
-                    "details": details,
-                }
-
-        if "screening" in st.session_state:
-            rec = st.session_state["screening"]
-            details = rec["details"]
-
-            st.markdown(
-                f"""
-            <div class="diagnosis-card">
-                <span class="status-pill">RISK: {details['risk'].upper()}</span>
-                <h3 style="margin:0; color:#ffffff;">{rec['condition']}</h3>
-                <p style="margin:8px 0 0 0; color:#cbd5e1;">{details['summary']}</p>
-            </div>
-            """,
-                unsafe_allow_html=True,
-            )
-
-            st.progress(min(max(int(round(rec["confidence"])), 0), 100))
-            st.caption(f"Model Confidence: {rec['confidence']:.2f}%")
-
-            med_items = "".join(f"<li>{m}</li>" for m in details["medicines"])
-            st.markdown(
-                f"""
-            <div class="rx-card">
-                <div style="font-weight:700; color:#93c5fd; margin-bottom:8px;">Suggested Medicines & Skincare</div>
-                <ul style="margin:0 0 10px 18px; color:#f1f5f9;">{med_items}</ul>
-                <div style="font-size:0.9rem; color:#bfdbfe;"><strong>Care Guidance:</strong> {details['advice']}</div>
-            </div>
-            """,
-                unsafe_allow_html=True,
-            )
-
-            pdf_bytes = create_pdf_report(
-                patient_name=patient_name,
-                age=int(age),
-                gender=gender,
-                condition=rec["condition"],
-                confidence=float(rec["confidence"]),
-                details=details,
-            )
-            clean_name = "".join(
-                ch if ch.isalnum() or ch in ("_", "-") else "_" for ch in patient_name
-            ).strip("_") or "Patient"
-
-            st.download_button(
-                label="Download PDF Report",
-                data=pdf_bytes,
-                file_name=f"DermaAI_Report_{clean_name}.pdf",
-                mime="application/pdf",
-                use_container_width=True,
-            )
-    else:
-        st.info("Upload an image on the left to run screening, view medicines, and export a PDF report.")
-
-# 8. Footer
-st.markdown(
-    """
-<div class="app-footer">
-    DermaAI Studio • Educational Clinical Triage Interface
-</div>
-""",
-    unsafe_allow_html=True,
-)
