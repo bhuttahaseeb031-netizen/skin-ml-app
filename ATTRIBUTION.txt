@@ -1,5 +1,8 @@
-streamlit
-numpy
-pandas
-pillow
-opencv-python-headless
+Project: Skin Cancer Detection System
+Dataset Source: International Skin Imaging Collaboration (ISIC) Archive
+Files Used: GroundTruth.csv, ISIC_0024306.jpg, and ISIC segmentation masks
+
+Disclaimer:
+This application is developed for educational and research purposes only.
+It is not intended for actual medical diagnosis. Please consult a qualified
+dermatologist for any medical concerns.
