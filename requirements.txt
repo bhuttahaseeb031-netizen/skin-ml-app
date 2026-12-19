@@ -1,4 +1,5 @@
 streamlit
-pillow
 numpy
-fpdf2
+pandas
+pillow
+opencv-python-headless
