@@ -1,30 +1,41 @@
+import time
+from datetime import datetime
 import streamlit as st
 from PIL import Image
 from fpdf import FPDF
-from datetime import datetime
-import time
 
 # 1. Page Configuration
 st.set_page_config(
-    page_title="DermaAI Pro - Skin Diagnostic Suite",
+    page_title="DermaAI Studio — Clinical Skin Triage",
     page_icon="🩺",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# 2. Stylish Dark Mode CSS (Clear Sidebar Patient Details)
+# 2. High-Standard Dark Clinical CSS
 st.markdown(
     """
 <style>
-    .stApp {
-        background-color: #0b1120;
-        color: #f1f5f9;
+    :root {
+        --bg-primary: #070d19;
+        --bg-secondary: #0f172a;
+        --bg-card: #111c33;
+        --border-subtle: rgba(148, 163, 184, 0.18);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent: #38bdf8;
+        --accent-2: #818cf8;
     }
 
-    /* Sidebar Background & Clear Text */
+    .stApp {
+        background: radial-gradient(circle at top right, #10203d 0%, #070d19 55%);
+        color: var(--text-main);
+    }
+
+    /* Sidebar Styling & High Contrast */
     section[data-testid="stSidebar"] {
-        background-color: #0f172a;
-        border-right: 1px solid #1e293b;
+        background-color: #0b1324;
+        border-right: 1px solid var(--border-subtle);
     }
     section[data-testid="stSidebar"] h1,
     section[data-testid="stSidebar"] h2,
@@ -35,317 +46,353 @@ st.markdown(
     section[data-testid="stSidebar"] label,
     section[data-testid="stSidebar"] li,
     section[data-testid="stSidebar"] .stCaption {
-        color: #f8fafc !important;
+        color: #f1f5f9 !important;
     }
     section[data-testid="stSidebar"] input,
     section[data-testid="stSidebar"] select {
-        color: #0f172a !important;
         background-color: #f8fafc !important;
-        font-weight: 500;
+        color: #0f172a !important;
+        font-weight: 600 !important;
+        border-radius: 8px !important;
     }
 
     /* Hero Banner */
-    .hero-box {
-        background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
-        padding: 36px 28px;
-        border-radius: 18px;
-        color: #ffffff;
-        text-align: center;
-        margin-bottom: 28px;
-        box-shadow: 0 12px 30px rgba(14, 165, 233, 0.25);
+    .hero-panel {
+        background: linear-gradient(125deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.22));
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 20px;
+        padding: 32px 28px;
+        margin-bottom: 24px;
+        box-shadow: 0 20px 45px rgba(2, 6, 23, 0.55);
     }
-    .hero-box h1 {
-        font-size: 2.3rem;
+    .hero-kicker {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #7dd3fc;
+        background: rgba(14, 165, 233, 0.16);
+        border: 1px solid rgba(125, 211, 252, 0.35);
+        margin-bottom: 10px;
+    }
+    .hero-title {
+        font-size: 2.2rem;
         font-weight: 800;
-        margin-bottom: 8px;
+        margin: 0 0 8px 0;
         color: #ffffff;
     }
-    .hero-box p {
-        font-size: 1.05rem;
-        color: #e0f2fe;
+    .hero-sub {
+        font-size: 1.02rem;
+        color: #cbd5e1;
         margin: 0;
     }
 
-    /* Cards */
-    .glass-card {
-        background: #1e293b;
-        padding: 22px;
-        border-radius: 14px;
-        border: 1px solid #334155;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-        margin-bottom: 18px;
-    }
-    .result-card {
-        background: linear-gradient(145deg, #1e293b, #0f172a);
-        padding: 24px;
-        border-radius: 16px;
-        border-left: 6px solid #38bdf8;
-        border-top: 1px solid #334155;
-        border-right: 1px solid #334155;
-        border-bottom: 1px solid #334155;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-        margin-top: 14px;
-        margin-bottom: 18px;
-    }
-    .med-card {
-        background: #172554;
-        padding: 20px;
-        border-radius: 14px;
-        border: 1px solid #1d4ed8;
-        margin-top: 16px;
-        margin-bottom: 18px;
-    }
-    .badge {
-        display: inline-block;
-        padding: 5px 14px;
-        border-radius: 20px;
-        background-color: rgba(56, 189, 248, 0.15);
-        color: #38bdf8;
-        border: 1px solid #38bdf8;
-        font-weight: 600;
-        font-size: 0.8rem;
-        margin-bottom: 10px;
-    }
-    .feature-grid {
+    /* KPI Strip */
+    .kpi-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 16px;
-        margin-top: 28px;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
     }
-    .feature-item {
-        background: #1e293b;
-        border: 1px solid #334155;
-        border-radius: 12px;
-        padding: 18px;
-        text-align: center;
+    .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        padding: 16px 18px;
+    }
+    .kpi-label {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .kpi-value {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #f8fafc;
+        margin-top: 4px;
     }
 
-    /* Buttons */
+    /* Surface Cards */
+    .surface-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 18px;
+    }
+    .diagnosis-card {
+        background: linear-gradient(160deg, #13223f 0%, #0d1629 100%);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-left: 6px solid #38bdf8;
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 16px;
+    }
+    .rx-card {
+        background: rgba(30, 58, 138, 0.32);
+        border: 1px solid rgba(96, 165, 250, 0.4);
+        border-radius: 16px;
+        padding: 20px;
+        margin: 16px 0;
+    }
+    .status-pill {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: rgba(34, 197, 94, 0.16);
+        color: #86efac;
+        border: 1px solid rgba(74, 222, 128, 0.35);
+        margin-bottom: 10px;
+    }
+
+    /* Primary Action Button */
     .stButton > button {
         width: 100%;
-        background: linear-gradient(90deg, #0284c7, #6366f1);
-        color: white;
+        background: linear-gradient(90deg, #0284c7 0%, #4f46e5 100%);
+        color: #ffffff;
         font-weight: 700;
-        font-size: 1rem;
-        padding: 0.75rem 1.2rem;
         border: none;
         border-radius: 12px;
-        transition: 0.25s ease;
+        padding: 0.78rem 1.2rem;
     }
     .stButton > button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45);
+        filter: brightness(1.08);
     }
 
     /* Footer */
-    .footer {
-        text-align: center;
-        color: #94a3b8;
-        font-size: 0.85rem;
-        margin-top: 45px;
+    .app-footer {
+        margin-top: 40px;
         padding-top: 18px;
-        border-top: 1px solid #1e293b;
+        border-top: 1px solid var(--border-subtle);
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.85rem;
     }
 </style>
 """,
     unsafe_allow_html=True,
 )
 
-# 3. Sample Medicine & Care Database
-MEDICINE_DB = {
+# 3. Knowledge Base (Replace / expand with your trained model classes)
+CLINICAL_KB = {
     "Normal Skin (Sample Result)": {
-        "recommendation": "Koi major skin issue detect nahi hua. Daily skincare routine jaari rakhein.",
+        "risk": "Low",
+        "summary": "No acute lesion pattern detected. Skin barrier appears balanced.",
         "medicines": [
-            "Daily Gentle Cleanser (Cetaphil / CeraVe)",
-            "Moisturizing Lotion (Fragrance-free)",
-            "Broad-Spectrum Sunscreen SPF 50+",
+            "Gentle pH-balanced cleanser (twice daily)",
+            "Ceramide & glycerin moisturizer",
+            "Broad-spectrum sunscreen SPF 50+ (morning)",
         ],
-        "advice": "Dhoop mein nikalne se 20 minute pehle sunscreen lagayein aur paani zyada piyen.",
+        "advice": "Avoid harsh scrubs, stay hydrated, and reapply sunscreen outdoors.",
     },
     "Eczema / Dermatitis": {
-        "recommendation": "Skin mein dryness aur irritation ke asar hain.",
+        "risk": "Moderate",
+        "summary": "Features consistent with dryness, inflammation, or barrier irritation.",
         "medicines": [
-            "Hydrocortisone 1% Cream (halki kharish/sujan ke liye)",
-            "Ceramide-rich Barrier Repair Cream",
-            "Non-drowsy Antihistamine (agar kharish zyada ho - doctor ke mashware se)",
+            "Hydrocortisone 1% topical cream (short-term relief if advised)",
+            "Fragrance-free ointment/barrier cream",
+            "Oral antihistamine only if directed by a physician",
         ],
-        "advice": "Garam paani se nahane aur scented soaps se parhez karein.",
+        "advice": "Use lukewarm water, pat dry gently, and avoid perfumed soaps.",
     },
 }
 
 
-def _safe_latin1(text: str) -> str:
+def _latin1_safe(text: str) -> str:
     return str(text).encode("latin-1", errors="replace").decode("latin-1")
 
 
-# 4. Fixed PDF Report Generator Function (fpdf & fpdf2 compatible)
-def create_pdf_report(patient_name, age, gender, result, confidence, info) -> bytes:
+# 4. PDF Generator (compatible with both fpdf and fpdf2)
+def create_pdf_report(
+    patient_name: str,
+    age: int,
+    gender: str,
+    condition: str,
+    confidence: float,
+    details: dict,
+) -> bytes:
     pdf = FPDF()
     pdf.add_page()
 
-    pdf.set_fill_color(15, 23, 42)
-    pdf.rect(0, 0, 210, 35, "F")
+    pdf.set_fill_color(11, 19, 36)
+    pdf.rect(0, 0, 210, 34, "F")
     pdf.set_text_color(255, 255, 255)
-    pdf.set_font("Arial", "B", 20)
-    pdf.cell(0, 12, "DermaAI Pro - Skin Analysis Report", ln=True, align="C")
+    pdf.set_font("Arial", "B", 18)
+    pdf.cell(0, 12, "DermaAI Studio - Clinical Triage Report", ln=True, align="C")
     pdf.set_font("Arial", "", 10)
     pdf.cell(
         0,
         8,
-        f"Generated on: {datetime.now().strftime('%d %B %Y, %I:%M %p')}",
+        f"Generated: {datetime.now().strftime('%d %b %Y, %I:%M %p')}",
         ln=True,
         align="C",
     )
 
-    pdf.ln(18)
-    pdf.set_text_color(0, 0, 0)
+    pdf.ln(16)
+    pdf.set_text_color(15, 23, 42)
 
-    pdf.set_font("Arial", "B", 13)
-    pdf.cell(0, 8, "1. Patient Information", ln=True)
+    pdf.set_font("Arial", "B", 12)
+    pdf.cell(0, 8, "Patient Details", ln=True)
     pdf.set_font("Arial", "", 11)
-    pdf.cell(0, 7, f"Name: {_safe_latin1(patient_name)}", ln=True)
-    pdf.cell(0, 7, f"Age: {age} years  |  Gender: {_safe_latin1(gender)}", ln=True)
-    pdf.ln(6)
+    pdf.cell(0, 7, f"Name: {_latin1_safe(patient_name)}", ln=True)
+    pdf.cell(0, 7, f"Age: {age}  |  Gender: {_latin1_safe(gender)}", ln=True)
+    pdf.ln(5)
 
-    pdf.set_font("Arial", "B", 13)
-    pdf.cell(0, 8, "2. AI Analysis Summary", ln=True)
+    pdf.set_font("Arial", "B", 12)
+    pdf.cell(0, 8, "AI Screening Summary", ln=True)
     pdf.set_font("Arial", "", 11)
-    pdf.cell(0, 7, f"Predicted Condition: {_safe_latin1(result)}", ln=True)
-    pdf.cell(0, 7, f"Model Confidence: {confidence:.2f}%", ln=True)
-    pdf.multi_cell(0, 7, f"Recommendation: {_safe_latin1(info['recommendation'])}")
-    pdf.ln(6)
+    pdf.cell(0, 7, f"Predicted Condition: {_latin1_safe(condition)}", ln=True)
+    pdf.cell(0, 7, f"Risk Level: {_latin1_safe(details['risk'])}", ln=True)
+    pdf.cell(0, 7, f"Confidence: {confidence:.2f}%", ln=True)
+    pdf.multi_cell(0, 7, f"Summary: {_latin1_safe(details['summary'])}")
+    pdf.ln(5)
 
-    pdf.set_font("Arial", "B", 13)
-    pdf.cell(0, 8, "3. Suggested Medicines & Skincare", ln=True)
+    pdf.set_font("Arial", "B", 12)
+    pdf.cell(0, 8, "Suggested Medicines & Skincare", ln=True)
     pdf.set_font("Arial", "", 11)
-    for med in info["medicines"]:
-        pdf.cell(0, 7, f"- {_safe_latin1(med)}", ln=True)
-    pdf.ln(3)
-    pdf.multi_cell(0, 7, f"Care Advice: {_safe_latin1(info['advice'])}")
+    for item in details["medicines"]:
+        pdf.cell(0, 7, f"- {_latin1_safe(item)}", ln=True)
+    pdf.multi_cell(0, 7, f"Care Advice: {_latin1_safe(details['advice'])}")
 
     pdf.ln(10)
     pdf.set_font("Arial", "I", 9)
-    pdf.set_text_color(100, 100, 100)
+    pdf.set_text_color(100, 116, 139)
     pdf.multi_cell(
         0,
         5,
-        "Disclaimer: This report is generated by an AI educational tool and is NOT a substitute "
-        "for a professional medical diagnosis. Please consult a qualified dermatologist before starting any medication.",
+        "Disclaimer: Educational screening output only. Not a medical diagnosis. "
+        "Consult a licensed dermatologist before using any medication.",
     )
 
-    raw_output = pdf.output(dest="S")
-    if isinstance(raw_output, (bytes, bytearray)):
-        return bytes(raw_output)
-    return raw_output.encode("latin-1", errors="replace")
+    raw = pdf.output(dest="S")
+    if isinstance(raw, (bytes, bytearray)):
+        return bytes(raw)
+    return raw.encode("latin-1", errors="replace")
 
 
-# 5. Sidebar: Patient Info & Guide
+# 5. Sidebar — Patient Details & Workflow
 with st.sidebar:
-    st.markdown("## 🩺 DermaAI Pro")
-    st.caption("AI-Powered Skin Diagnostic Suite")
+    st.markdown("## 🩺 DermaAI Studio")
+    st.caption("AI Skin Triage & Reporting")
     st.divider()
 
-    st.markdown("### 👤 Patient Details")
+    st.markdown("### Patient Details")
     patient_name = st.text_input("Patient Name", value="Guest Patient")
     age = st.number_input("Age", min_value=1, max_value=120, value=22)
     gender = st.selectbox("Gender", ["Male", "Female", "Other"])
 
     st.divider()
-    st.markdown("### 📌 How to Use")
+    st.markdown("### Workflow")
     st.markdown(
-        """
-    1. Side bar mein patient ki details likhein.
-    2. Saaf roshni mein skin ki image upload karein.
-    3. **Analyze Image** click kar ke result aur **PDF Report** hasil karein.
-    """
+        "1. Patient details enter karein.\n"
+        "2. Clear skin photo upload karein.\n"
+        "3. Run analysis aur PDF report save karein."
     )
     st.divider()
-    st.warning(
-        "**Medical Disclaimer:** Ye tool educational purpose ke liye hai. Dawai lene se pehle dermatologist se zaroor mashwara karein."
-    )
+    st.caption("Educational prototype — dermatologist consultation required.")
 
-# 6. Hero Section
+# 6. Hero & KPI Strip
 st.markdown(
     """
-<div class="hero-box">
-    <h1>🩺 DermaAI Pro — Skin Disease Classifier</h1>
-    <p>Upload skin image for instant AI screening, medicine guidance & downloadable PDF report.</p>
+<div class="hero-panel">
+    <span class="hero-kicker">DERMATOLOGY AI WORKSPACE</span>
+    <h1 class="hero-title">DermaAI Studio</h1>
+    <p class="hero-sub">Instant skin lesion screening, structured medication notes, and downloadable PDF clinical summary.</p>
+</div>
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Turnaround</div>
+        <div class="kpi-value">&lt; 2 sec</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Privacy Mode</div>
+        <div class="kpi-value">Session Only</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Export Format</div>
+        <div class="kpi-value">PDF Report</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Triage Scope</div>
+        <div class="kpi-value">Advisory</div>
+    </div>
 </div>
 """,
     unsafe_allow_html=True,
 )
 
-# 7. Main 2-Column Layout
-col1, col2 = st.columns([1, 1], gap="large")
+# 7. Main Workspace
+left_col, right_col = st.columns([1, 1.05], gap="large")
 
-with col1:
-    st.markdown("### 📤 1. Upload Skin Image")
+with left_col:
+    st.markdown("### 1. Image Capture / Upload")
     uploaded_file = st.file_uploader(
-        "Supported formats: JPG, JPEG, PNG",
+        "Upload JPG, JPEG, or PNG",
         type=["jpg", "jpeg", "png"],
         label_visibility="collapsed",
     )
 
     if uploaded_file is not None:
-        image = Image.open(uploaded_file)
-        st.image(image, caption=f"Patient: {patient_name}", use_container_width=True)
+        img = Image.open(uploaded_file)
+        st.image(img, caption=f"{patient_name} ({age}y, {gender})", use_container_width=True)
     else:
         st.markdown(
             """
-        <div class="glass-card" style="text-align: center; color: #94a3b8; padding: 48px 20px;">
-            <h3 style="color: #e2e8f0;">🖼️ No Image Selected</h3>
-            <p>Upar diye gaye box se JPG ya PNG photo upload karein.</p>
+        <div class="surface-card" style="text-align:center; padding: 44px 20px;">
+            <div style="font-size:1.1rem; font-weight:700; color:#f8fafc;">Awaiting Skin Image</div>
+            <div style="color:#94a3b8; margin-top:6px;">Use well-lit, focused photography for best results.</div>
         </div>
         """,
             unsafe_allow_html=True,
         )
 
-with col2:
-    st.markdown("### 🔍 2. Analysis & Medical Report")
+with right_col:
+    st.markdown("### 2. Diagnostic Output & Export")
 
     if uploaded_file is not None:
-        if st.button("🚀 Analyze Image & Generate Report"):
-            with st.spinner("AI model image analyze kar raha hai..."):
-                time.sleep(1.2)
-                predicted_class = "Normal Skin (Sample Result)"
+        if st.button("Run AI Screening"):
+            with st.spinner("Analyzing skin features..."):
+                time.sleep(0.8)
+                # Replace this block with your loaded ML/DL model inference
+                condition = "Normal Skin (Sample Result)"
                 confidence = 92.5
-                info = MEDICINE_DB[predicted_class]
-
-                st.session_state["last_result"] = {
-                    "class": predicted_class,
+                details = CLINICAL_KB[condition]
+                st.session_state["screening"] = {
+                    "condition": condition,
                     "confidence": confidence,
-                    "info": info,
+                    "details": details,
                 }
 
-        if "last_result" in st.session_state:
-            res = st.session_state["last_result"]
-            info = res["info"]
+        if "screening" in st.session_state:
+            rec = st.session_state["screening"]
+            details = rec["details"]
 
             st.markdown(
                 f"""
-            <div class="result-card">
-                <span class="badge">Analysis Complete</span>
-                <h2 style="margin: 0; color: #f8fafc;">{res['class']}</h2>
-                <p style="color: #cbd5e1; margin-top: 8px;"><strong>Recommendation:</strong> {info['recommendation']}</p>
+            <div class="diagnosis-card">
+                <span class="status-pill">RISK: {details['risk'].upper()}</span>
+                <h3 style="margin:0; color:#ffffff;">{rec['condition']}</h3>
+                <p style="margin:8px 0 0 0; color:#cbd5e1;">{details['summary']}</p>
             </div>
             """,
                 unsafe_allow_html=True,
             )
 
-            st.progress(int(res["confidence"]))
-            st.write(f"**Model Confidence:** {res['confidence']:.2f}%")
+            st.progress(min(max(int(round(rec["confidence"])), 0), 100))
+            st.caption(f"Model Confidence: {rec['confidence']:.2f}%")
 
-            meds_html = "".join(
-                [f"<li style='margin-bottom:6px;'>{m}</li>" for m in info["medicines"]]
-            )
+            med_items = "".join(f"<li>{m}</li>" for m in details["medicines"])
             st.markdown(
                 f"""
-            <div class="med-card">
-                <h4 style="margin-top:0; color:#93c5fd;">💊 Suggested Medicines & Skincare</h4>
-                <ul style="color:#e2e8f0; padding-left:20px; margin-bottom:10px;">
-                    {meds_html}
-                </ul>
-                <p style="color:#bfdbfe; font-size:0.9rem; margin:0;"><strong>Care Tip:</strong> {info['advice']}</p>
+            <div class="rx-card">
+                <div style="font-weight:700; color:#93c5fd; margin-bottom:8px;">Suggested Medicines & Skincare</div>
+                <ul style="margin:0 0 10px 18px; color:#f1f5f9;">{med_items}</ul>
+                <div style="font-size:0.9rem; color:#bfdbfe;"><strong>Care Guidance:</strong> {details['advice']}</div>
             </div>
             """,
                 unsafe_allow_html=True,
@@ -353,6 +400,32 @@ with col2:
 
             pdf_bytes = create_pdf_report(
                 patient_name=patient_name,
-                age=age,
+                age=int(age),
                 gender=gender,
-                result=res["class"],
+                condition=rec["condition"],
+                confidence=float(rec["confidence"]),
+                details=details,
+            )
+            clean_name = "".join(
+                ch if ch.isalnum() or ch in ("_", "-") else "_" for ch in patient_name
+            ).strip("_") or "Patient"
+
+            st.download_button(
+                label="Download PDF Report",
+                data=pdf_bytes,
+                file_name=f"DermaAI_Report_{clean_name}.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+            )
+    else:
+        st.info("Upload an image on the left to run screening, view medicines, and export a PDF report.")
+
+# 8. Footer
+st.markdown(
+    """
+<div class="app-footer">
+    DermaAI Studio • Educational Clinical Triage Interface
+</div>
+""",
+    unsafe_allow_html=True,
+)
